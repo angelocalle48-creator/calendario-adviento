@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario de Adviento para Shani</title>
+<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f1ee;--green:#3d5a4a;--rust:#b4493b;--mint:#b4d4c6;--pink:#f4a8b8;--night:#14213d;--night2:#23375e;--ice:#cfe6f5;--silver:#d9dee6}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);font-family:'Patrick Hand',cursive,sans-serif;color:var(--green);min-height:100vh;font-size:18px;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px 22px 48px}
+header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+h1{font-family:'Yellowtail',cursive;font-weight:400;color:var(--rust);font-size:clamp(2.8rem,6.5vw,4.4rem);margin:0;line-height:1}
+.sub{font-size:1.5rem;margin:6px 0 0}
+.count{font-size:1.1rem;background:#fff;border-radius:99px;padding:6px 16px;border:2px solid var(--green)}
+.music{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.btn{font-family:inherit;font-size:1.1rem;background:var(--green);color:#fff;border:2px solid var(--green);border-radius:99px;padding:8px 18px;cursor:pointer;display:inline-block;text-decoration:none}
+.btn.light{background:#fff;color:var(--green)}
+.btn.night{background:var(--night2);border-color:var(--silver);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nombre{font-size:1rem;opacity:.75;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+@media(max-width:920px){.layout{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media(max-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:440px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}}
+.tile{aspect-ratio:1;border:0;border-radius:12px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:clamp(2rem,4.6vw,3.1rem);transition:transform .2s;box-shadow:0 2px 0 rgba(0,0,0,.08);padding:0;font-family:inherit;color:var(--green);min-width:0}
+.tile:hover{transform:translateY(-3px)}
+.tile.dark{color:#fff}
+.tile .n{position:absolute;top:6px;right:10px;font-size:1.5rem;font-weight:700}
+.tile .lock{position:absolute;bottom:4px;left:7px;font-size:.9rem;opacity:.8}
+.tile.locked{filter:saturate(.45) brightness(.93)}
+.tile.opened::after{content:"✓";position:absolute;bottom:4px;right:6px;background:#fff;color:var(--green);border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font-size:.95rem}
+.aside{display:flex;flex-direction:column;gap:22px}
+.panel{background:#fff;border:2px solid var(--green);border-radius:16px;padding:14px 14px 10px}
+.pill{background:var(--mint);border-radius:99px;text-align:center;font-size:1.6rem;padding:4px 6px 2px;margin-bottom:10px}
+.pill.pink{background:var(--pink)}
+textarea{width:100%;border:0;background:transparent;font-family:inherit;font-size:1.25rem;color:var(--green);resize:none;min-height:230px;line-height:2.1em;background-image:linear-gradient(transparent calc(2.1em - 2px), var(--green) 0);background-size:100% 2.1em;background-attachment:local;outline:none}
+footer{text-align:center;margin-top:30px;font-size:1rem;opacity:.7}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(20,20,35,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+.modal.show{display:flex;animation:fade .25s}
+.card{background:#fffdf8;border:4px solid var(--mint);border-radius:22px;max-width:580px;width:100%;max-height:90vh;overflow:auto;padding:26px 26px 22px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.25);animation:pop .4s cubic-bezier(.2,.9,.3,1.2)}
+.card.night{background:linear-gradient(170deg,var(--night),#0b1224);border-color:var(--silver);color:#eaf4ff}
+.card .big{font-size:3rem;text-align:center;line-height:1.2}
+.card h2{font-family:'Yellowtail',cursive;font-weight:400;color:var(--rust);font-size:2.4rem;margin:4px 0 10px;text-align:center;line-height:1.1}
+.card.night h2{color:var(--ice)}
+.card p{font-size:1.3rem;line-height:1.5;white-space:pre-line;margin:0}
+.card .firma{text-align:right;font-family:'Yellowtail',cursive;font-size:1.8rem;color:var(--rust);margin-top:14px}
+.card.night .firma{color:var(--ice)}
+.close{position:absolute;top:8px;right:14px;background:none;border:0;font-size:2rem;cursor:pointer;color:var(--green);z-index:2}
+.card.night .close{color:#eaf4ff}
+.media{width:100%;border-radius:14px;margin-bottom:14px;display:block}
+audio,video{width:100%;margin:6px 0 14px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hid{display:none}
+.intro{font-size:1.2rem;margin-bottom:12px}
+
+/* Tarjetas decorativas */
+.tarjeta{border-radius:18px;padding:22px;position:relative;overflow:hidden}
+.tarjeta.azul{background:linear-gradient(160deg,#14213d,#2c4a7a);color:#f2f8ff;border:2px solid var(--silver)}
+.tarjeta.azul h2{color:var(--ice)}
+.tarjeta.hielo{background:linear-gradient(160deg,#e9f5fb,#c9e2f2);color:var(--night);border:2px solid var(--silver)}
+.tarjeta.hielo h2{color:#2c4a7a}
+.tarjeta::before{content:"✦ ❄ ✦ ❄ ✦";position:absolute;top:8px;left:0;right:0;text-align:center;opacity:.5;letter-spacing:6px;font-size:.9rem}
+.tarjeta .cuerpo{margin-top:24px}
+.lista{list-style:none;padding:0;margin:0;columns:1}
+.lista li{padding:3px 0;font-size:1.2rem}
+.lista li b{color:var(--rust)}
+.tarjeta.azul .lista li b{color:var(--ice)}
+
+/* Collage y galería */
+.collage{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.collage img{width:100%;height:100%;object-fit:cover;border-radius:10px;aspect-ratio:3/4}
+.collage img:first-child{grid-column:span 2;aspect-ratio:4/3}
+.slider{position:relative}
+.slider img{display:none}
+.slider img.act{display:block}
+.slider .pos{text-align:center;font-size:1rem;opacity:.7;margin:-4px 0 6px}
+
+/* Memorama */
+.mem{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.mem button{aspect-ratio:1;border:0;border-radius:12px;font-size:1.9rem;cursor:pointer;background:var(--night2);color:transparent;transition:transform .3s,background .3s}
+.mem button.show{background:#fff;color:inherit;transform:rotateY(0)}
+.mem button.ok{background:var(--mint);color:inherit}
+.mem button:disabled{cursor:default}
+.marcador{text-align:center;font-size:1.1rem;margin-top:8px}
+
+/* Quiz */
+.preg{font-size:1.4rem;margin:6px 0 10px;text-align:center}
+.preg input{font:inherit;font-size:1.2rem;padding:8px 12px;border-radius:12px;border:2px solid var(--green);width:100%;margin-top:8px}
+
+/* Cofre de deseos (21) */
+.escena{position:relative;border-radius:18px;padding:26px 16px;background:radial-gradient(ellipse at top,#23375e,#0b1224);color:#eaf4ff;text-align:center;overflow:hidden;min-height:360px}
+.escena .tit{font-family:'Yellowtail',cursive;font-size:2.6rem;color:var(--ice);line-height:1.1}
+.regalo{width:150px;height:130px;margin:20px auto 6px;position:relative;cursor:pointer;transition:transform .4s}
+.regalo .caja{position:absolute;bottom:0;left:0;right:0;height:100px;background:#9fd0ee;border-radius:8px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+.regalo .tapa{position:absolute;top:24px;left:-6px;right:-6px;height:30px;background:#bfe2f7;border-radius:6px;transition:transform .6s,opacity .6s;transform-origin:left center}
+.regalo .lazo{position:absolute;left:50%;top:0;width:22px;height:130px;margin-left:-11px;background:var(--silver);box-shadow:0 0 12px rgba(255,255,255,.6)}
+.regalo.abierto .tapa{transform:translateY(-70px) rotate(-18deg);opacity:0}
+.regalo.abierto .caja{background:#7fb9dd}
+.regalo.shake{animation:sacude .5s}
+@keyframes sacude{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.deseos{display:grid;gap:12px;margin-top:14px}
+.deseo{border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--night);font-size:1.15rem;min-height:70px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 rgba(255,255,255,0);transition:transform .3s,box-shadow .3s}
+.deseo:hover{transform:translateY(-2px)}
+.deseo.d1{background:linear-gradient(135deg,#e9f5fb,#bfe0f3)}
+.deseo.d2{background:linear-gradient(135deg,#dfe8ff,#b9c9f0)}
+.deseo.d3{background:linear-gradient(135deg,#f3f7fb,#d6e7f5);border:2px dashed var(--silver)}
+.deseo.revelado{box-shadow:0 0 22px rgba(207,230,245,.9)}
+.deseo.oculto{background:rgba(255,255,255,.08);color:#eaf4ff;border:1px dashed rgba(217,222,230,.4)}
+.final{margin-top:14px;font-size:1.25rem;line-height:1.5;white-space:pre-line;opacity:0;transition:opacity 1s}
+.final.on{opacity:1}
+
+/* Sobre (22) */
+.sobre{position:relative;height:220px;margin:14px auto 10px;width:100%;max-width:440px}
+.sobre .base{position:absolute;inset:0;background:#a9cbe8;border-radius:10px;box-shadow:0 8px 18px rgba(0,0,0,.2)}
+.sobre .solapa{position:absolute;top:0;left:0;right:0;height:110px;background:#8fb8dc;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s}
+.sobre .sello{position:absolute;left:50%;top:80px;transform:translateX(-50%);font-size:2rem;background:#f4a8b8;border-radius:50%;width:48px;height:48px;line-height:48px;text-align:center;z-index:3}
+.sobre.abierto .solapa{transform:rotateX(180deg)}
+.sobre .hoja{position:absolute;left:12px;right:12px;top:14px;bottom:14px;background:#fffaf0;border-radius:6px;padding:14px;font-size:1rem;overflow:hidden;transform:translateY(0);transition:transform 1s,z-index 0;z-index:1;opacity:0}
+.sobre.abierto .hoja{transform:translateY(-120px);opacity:1}
+.pluma{font-size:2.4rem;text-align:center;margin-top:4px}
+.carta{font-family:'Yellowtail',cursive;font-size:1.9rem;line-height:1.3;color:#2b3d66;white-space:pre-line;text-align:left}
+
+/* Misterio (23) */
+.sobres{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.pista{width:110px;height:76px;border-radius:10px;background:linear-gradient(160deg,#cfe6f5,#8fb8dc);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.8rem;box-shadow:0 6px 14px rgba(0,0,0,.3);transition:transform .3s;color:#14213d}
+.pista:hover{transform:translateY(-3px)}
+.pista.abierta{background:#fff;color:#14213d;font-size:.95rem;padding:6px;text-align:center;align-items:center;line-height:1.3}
+
+/* Escena final (24) */
+.noche{position:relative;border-radius:18px;padding:24px 16px 28px;background:linear-gradient(180deg,#0b1224,#1d3157 70%,#2b4a6e);color:#eaf4ff;text-align:center;overflow:hidden}
+.reloj{width:150px;height:150px;border-radius:50%;border:4px solid var(--silver);margin:10px auto;position:relative;background:radial-gradient(circle,#23375e,#0b1224);box-shadow:0 0 22px rgba(207,230,245,.4)}
+.reloj .num{position:absolute;font-size:1.1rem;color:var(--ice)}
+.reloj .mano{position:absolute;left:50%;bottom:50%;transform-origin:bottom center;background:var(--silver);border-radius:3px}
+.hora{font-family:'Yellowtail',cursive;font-size:2.6rem;color:var(--ice);margin:6px 0 0}
+.banco-wrap{display:flex;justify-content:space-around;align-items:flex-end;margin-top:16px;height:70px}
+.banco{width:90px;height:44px;position:relative}
+.banco::before{content:"";position:absolute;top:0;left:0;right:0;height:14px;background:#8b6f4e;border-radius:4px}
+.banco::after{content:"";position:absolute;top:14px;left:6px;right:6px;height:30px;border-left:6px solid #6e5638;border-right:6px solid #6e5638;box-sizing:border-box}
+.farola{position:absolute;right:12%;top:18px;width:6px;height:120px;background:#9aa6b8}
+.farola::before{content:"";position:absolute;top:-10px;left:-10px;width:26px;height:14px;border-radius:50%;background:#fff6c8;box-shadow:0 0 30px 10px rgba(255,246,200,.5)}
+.estrella{position:absolute;color:#fff;animation:brilla 2.4s ease-in-out infinite}
+@keyframes brilla{0%,100%{opacity:.25}50%{opacity:1}}
+.carta-final{margin-top:16px;padding:20px;border-radius:14px;background:#fffdf8;color:#2b3d66;font-family:'Yellowtail',cursive;font-size:1.7rem;line-height:1.35;white-space:pre-line;text-align:left;opacity:0;transition:opacity 1.2s}
+.carta-final.on{opacity:1}
+
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--green);color:#fff;padding:10px 20px;border-radius:99px;transition:transform .4s,opacity .4s;opacity:0;z-index:20;font-size:1.1rem}
+#toast.show{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Calendario de Adviento</h1>
+      <p class="sub">para Shani ❤️</p>
+    </div>
+    <div class="count" id="count"></div>
+  </header>
+
+  <div class="music">
+    <button class="btn" id="btnMusica">▶ Poner música</button>
+    <label class="btn light">🎶 Elegir mi canción<input type="file" id="file" accept="audio/*" hidden></label>
+    <span class="nombre" id="nombreCancion"></span>
+  </div>
+
+  <div class="layout">
+    <div class="grid" id="grid"></div>
+    <div class="aside">
+      <div class="panel">
+        <div class="pill">Lista de deseos</div>
+        <textarea id="wish" placeholder="Escribe aquí lo que te gustaría tener..."></textarea>
+      </div>
+      <div class="panel">
+        <div class="pill pink">Notas</div>
+        <textarea id="notas" placeholder="Escribe aquí lo que quieras..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <footer><button class="btn light" id="reset">Reiniciar casillas abiertas</button></footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="card" id="card" role="dialog" aria-modal="true">
+    <button class="close" id="close" aria-label="Cerrar">×</button>
+    <div id="mCabecera"></div>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ==========================================================
+   CONTENIDO DE CADA DÍA
+   ========================================================== */
+const DIAS = [
+  {n:1, e:"💌", t:"Carta de bienvenida", tipo:"texto", m:`Hola mi Shani
+Hice este pequeño calendario para ti. Quizás no sea el regalo más grande del mundo, pero quería hacer algo diferente y que tuvieras una pequeña sorpresa cada día hasta Navidad.
+Cada casilla tiene algo preparado por mí. Algunas tienen palabras, otras recuerdos, canciones, preguntas y pequeños detalles que espero que te gusten.
+Quiero que sepas que eres una persona muy especial para mí. Me gustan nuestros momentos juntos, nuestras risas, las cosas que hacemos y hasta esos pequeños detalles que quizás parecen insignificantes, pero que yo guardo con mucho cariño.
+Sé que no todos los días son perfectos y que a veces las cosas no salen como esperamos, pero me gusta seguir compartiendo momentos contigo y conocerte cada día un poquito más.
+No hice esto para que tengas que responderme de alguna manera ni para que sientas que debes hacer algo. Simplemente quería regalarte un poquito de mi tiempo y cariño.
+Así que abre una casilla cada día, no hagas trampa jajaja.
+Espero que te guste lo que preparé para ti.
+Con mucho cariño,
+Tu Erland ❤️`},
+  {n:2, e:"📸", t:"Una fotografía especial", tipo:"foto", img:"", m:"No sé cómo explicarlo, pero entre tantas personas que existen en este mundo, qué bonito fue coincidir contigo. No necesito que todos los días sean perfectos, me basta con que podamos seguir encontrando motivos para sonreír juntos."},
+  {n:3, e:"💬", t:"Una frase bonita", tipo:"texto", m:"Hay canciones que nos hacen recordar momentos, personas y sentimientos. Esta canción me recuerda a ti, Shani, porque de alguna manera siempre encuentro un poquito de ti en ella. ❤️"},
+  {n:4, e:"🎶", t:"Una canción especial", tipo:"audio", src:"", m:"Esta canción es para ti, Shani. Escúchala con calma y piensa en nosotros."},
+  {n:5, e:"🎮", t:"Juego de memoria", tipo:"memoria", m:"Encuentra todas las parejas de adornos navideños. ¡Tú puedes!"},
+  {n:6, e:"🖼️", t:"Un recuerdo favorito", tipo:"foto", img:"", m:"Este es uno de mis recuerdos favoritos de ti: un momento sencillo que siempre me hace sonreír."},
+  {n:7, e:"🎬", t:"Un video corto", tipo:"video", src:"", m:"Míralo con calma y acuérdate de que te quiero."},
+  {n:8, e:"🎁", t:"Cupón de regalo", tipo:"tarjeta", estilo:"hielo", m:"Válido por un regalo sorpresa que elijo yo, con todo el cariño del mundo. Puedes canjearlo cuando quieras, y te prometo que valdrá la pena.", firma:"Con cariño, Erland ❤️"},
+  {n:9, e:"❓", t:"Pregunta divertida", tipo:"tarjeta", estilo:"azul", m:"Si pudieras convertirte en un animal por un día, ¿cuál serías y qué harías primero? Respóndeme con toda la seriedad del mundo, aunque sea mentira."},
+  {n:10, e:"💖", t:"Una dedicatoria", tipo:"texto", m:"Esta es para ti, Shani: por cada día que te quedas a mi lado, te quiero un poquito más. Gracias por ser tú.\n\nCon cariño, Erland"},
+  {n:11, e:"🖼️", t:"Una galería de fotos", tipo:"galeria", imgs:["","","","","","","","","","","",""], m:"Una galería de momentos que quiero recordar contigo."},
+  {n:12, e:"🌷", t:"Un poema", tipo:"tarjeta", estilo:"hielo", m:`La belleza de ser tú
+
+Hay algo bonito en tu mirada,
+que incluso sin palabras dice tanto.
+Hay algo especial en tu sonrisa,
+que convierte cualquier momento en encanto.
+Me gusta tu cabello cuando lo llevas suelto,
+tus ojos cuando me miran sin avisar,
+tus manos, tu rostro y cada detalle,
+esas pequeñas cosas que te hacen destacar.
+No sé cómo describir tanta belleza,
+ni encontrar palabras para explicar,
+pero si pudiera elegir mil veces,
+mil veces me detendría a admirar.
+Y aunque quizás no te lo diga siempre,
+quiero que algo puedas recordar:
+para mí no eres solamente bonita,
+eres Shanina, y eso te hace especial. ❤️`, firma:"— Erland"},
+  {n:13, e:"🎙️", t:"Un mensaje de voz", tipo:"audio", src:"", m:"Un mensaje de voz para ti. Escúchalo con calma."},
+  {n:14, e:"🎁", t:"Una cajita de razones", tipo:"tarjeta", estilo:"azul", m:"Shani, hoy quiero dejarte tres pequeñas razones por las que me alegra tenerte en mi vida. No son las únicas, pero sí algunas que quería recordarte.", lista:["Porque tienes una forma única de ser.","Porque contigo he vivido momentos que guardo con cariño.","Porque incluso en los días más normales puedes convertirte en una bonita parte de ellos. ❤️"]},
+  {n:15, e:"🧩", t:"Juego de preguntas", tipo:"quiz", m:"Hoy toca poner a prueba cuánto nos conocemos jajaja. Responde con sinceridad. ¡Veamos cuántas aciertas! ❤️", preguntas:["¿Cuál es mi comida favorita?","¿Qué es lo que más me gusta hacer contigo?","¿Qué canción me hace pensar en ti?","¿Cuál fue uno de nuestros momentos más bonitos?","¿Qué es lo que más me gusta de tu personalidad?","Si pudiéramos salir ahora mismo, ¿a dónde te llevaría?"], premio:"No importa cuántas aciertes, para mí lo bonito es seguir descubriendo cosas del uno al otro. ❤️"},
+  {n:16, e:"📖", t:"Una historia especial", tipo:"texto", m:`Todo comenzó cuando dos personas coincidieron sin saber cuántas cosas llegarían a compartir.
+Poco a poco empezamos a conocernos, a tener nuestras conversaciones, nuestras bromas y esos pequeños momentos que fueron formando algo especial.
+Llegaron las primeras sonrisas, los detalles, los regalos y los recuerdos que hoy forman parte de nuestra historia.
+No todo fue siempre bonito. También tuvimos diferencias, momentos difíciles y situaciones en las que quizás no supimos entendernos. Pero incluso así, nuestra historia siguió teniendo capítulos que valía la pena recordar.
+Aprendí que querer a alguien no significa que todo sea perfecto, sino también aprender a escuchar, comprender y reconocer cuando podemos hacer las cosas mejor.
+Shanina, quizás no tengamos la historia más perfecta del mundo, pero es nuestra. Y si algo me gustaría es que todavía nos queden muchos momentos bonitos por escribir.
+Porque entre tantas personas que pude conocer, tuve la suerte de coincidir contigo.
+Esta es nuestra historia, Shani. Y este capítulo siempre tendrá un lugar especial para mí.`},
+  {n:17, e:"🧩", t:"Un collage de fotografías", tipo:"collage", imgs:["","","","",""], m:"Un collage de nuestros momentos favoritos."},
+  {n:18, e:"🎟️", t:"Un cupón para una cita", tipo:"tarjeta", estilo:"azul", titular:"VALE POR UNA CITA ESPECIAL", m:"Tú eliges el lugar, yo pongo las ganas de pasar un bonito momento contigo.", pie:"Sin fecha de vencimiento ❤️", firma:"Con cariño, tu Erland"},
+  {n:19, e:"📝", t:"Una lista de cosas favoritas", tipo:"tarjeta", estilo:"hielo", titular:"19 COSITAS QUE ME GUSTAN DE TI", lista:["Tu sonrisa.","Tu forma de reír.","Tus ocurrencias.","Tu manera de hablar.","Tus gustos tan particulares.","Tu cariño cuando te nace.","Tus abrazos.","Tu forma de ver las cosas.","Tus pequeños detalles.","Tu personalidad.","Lo espontánea que puedes ser.","Tus ideas.","Tu forma de sorprenderme.","Los momentos divertidos contigo.","Tu manera de ser tú misma.","Lo bonito de nuestras conversaciones.","Tus gustos por Harry Potter.","Tu cariño por las personas que quieres.","Simplemente, que seas tú."], m:"Podría seguir escribiendo muchas más cosas, pero hoy quería recordarte algunas de las razones por las que eres especial para mí. ❤️", firma:"Con cariño, Erland"},
+  {n:20, e:"🎄", t:"Una tarjeta navideña", tipo:"tarjeta", estilo:"azul", titular:"FELIZ NAVIDAD, SHANI ❤️", m:"Espero que esta Navidad esté llena de momentos bonitos, sonrisas y mucho cariño para ti.\n\nQuiero que sepas que me alegra haber compartido tantos momentos contigo. Gracias por cada risa, cada conversación y cada recuerdo que hemos creado.\n\nDeseo que esta Navidad te traiga muchas cosas bonitas y que nunca te falten motivos para sonreír.", firma:"Con mucho cariño,\nErland ❤️"},
+  {n:21, e:"🎁", t:"Una cajita de deseos para ti", tipo:"deseos"},
+  {n:22, e:"✉️", t:"Una carta especial", tipo:"sobre"},
+  {n:23, e:"🔍", t:"Una sorpresa misteriosa", tipo:"misterio"},
+  {n:24, e:"🕔", t:"El último regalo", tipo:"final"}
+];
+
+const PALETA = [
+  {bg:"#3d5a4a", dark:true}, {bg:"#5b9cc9", dark:true}, {bg:"#e4d3bc", dark:false},
+  {bg:"#e8c75a", dark:false}, {bg:"#f4a8b8", dark:false}, {bg:"#d2e6df", dark:false}
+];
+
+/* ==========================================================
+   UTILIDADES
+   ========================================================== */
+const $ = id => document.getElementById(id);
+function el(tag, cls, txt){ const x = document.createElement(tag); if (cls) x.className = cls; if (txt !== undefined) x.textContent = txt; return x; }
+const MARCA_FOTO = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" rx="18" fill="#f4a8b8"/><rect x="14" y="14" width="372" height="272" rx="12" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="10 8"/><text x="200" y="128" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="bold" fill="#ffffff">Pon tu foto aquí</text><text x="200" y="172" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#ffffff">Toca para elegirla</text></svg>');
+function elegirArchivo(tipo, alElegir){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = tipo;
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if(!f) return;
+    const lector = new FileReader();
+    lector.onload = () => alElegir(lector.result);
+    lector.readAsDataURL(f);
+  };
+  inp.click();
+}
+function img(src, cls){
+  const i = el("img", cls || "media");
+  i.alt = ""; i.loading = "lazy";
+  if(src){ i.src = src; return i; }
+  i.src = MARCA_FOTO;
+  i.dataset.marcador = "1";
+  i.addEventListener("click", function(e){
+    if(!i.dataset.marcador) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    elegirArchivo("image/*", url => { i.src = url; delete i.dataset.marcador; });
+  }, true);
+  return i;
+}
+function audioOEspacio(src){
+  if(src){ const a = el("audio"); a.controls = true; a.src = src; return a; }
+  const d = el("div", "marcador-audio", "🎵 Toca para poner tu audio");
+  d.style.cssText = "padding:22px 14px;border:2px dashed #e0649a;border-radius:14px;text-align:center;background:#fff;color:#8a2d5c;cursor:pointer;font-weight:600;";
+  d.addEventListener("click", function(){
+    elegirArchivo("audio/*", url => {
+      const a = el("audio"); a.controls = true; a.src = url;
+      d.replaceWith(a);
+    });
+  });
+  return d;
+}
+function toast(t){ const x = $("toast"); x.textContent = t; x.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove("show"), 2400); }
+
+const KEY = "adviento-abiertas-" + 2026;
+let opened = new Set();
+try { opened = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch(e) {}
+function guardar(){ try { localStorage.setItem(KEY, JSON.stringify([...opened])); } catch(e) {} }
+
+/* Fechas: cada casilla se abre el día correspondiente de diciembre de 2026 */
+const MODO_PRUEBA = false;
+function desbloqueada(d){ return true; }
+
+/* ==========================================================
+   CALENDARIO
+   ========================================================== */
+const grid = $("grid");
+DIAS.forEach((dia, i) => {
+  const ok = desbloqueada(dia.n), col = PALETA[i % PALETA.length];
+  const b = el("button", "tile" + (col.dark ? " dark" : "") + (ok ? "" : " locked") + (opened.has(dia.n) ? " opened" : ""));
+  b.style.background = col.bg;
+  b.setAttribute("aria-label", "Día " + dia.n);
+  b.appendChild(el("span", "n", String(dia.n)));
+  b.appendChild(el("span", "", dia.e));
+  if (!ok) b.appendChild(el("span", "lock", "🔒"));
+  b.onclick = () => abrirDia(dia, b, ok);
+  grid.appendChild(b);
+});
+
+function contar(){
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const ini = new Date(2026, 11, 1), fin = new Date(2026, 11, 25);
+  let txt;
+  if (MODO_PRUEBA) txt = "Modo prueba activado";
+  else if (hoy < ini){ const n = Math.ceil((ini - hoy) / 864e5); txt = "Faltan " + n + " día" + (n === 1 ? "" : "s") + " para empezar 🎄"; }
+  else if (hoy < fin) txt = "Hoy es el día " + hoy.getDate() + " de 24 🎄";
+  else txt = "¡Feliz Navidad! 🎄";
+  $("count").textContent = txt;
+}
+
+function abrirDia(dia, b, ok){
+  if (!ok){
+    b.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}], {duration:300});
+    toast("Esta casilla se abre el " + dia.n + " de diciembre 🎄");
+    return;
+  }
+  b.classList.add("opened");
+  opened.add(dia.n); guardar();
+  mostrar(dia);
+}
+
+/* ==========================================================
+   VENTANA DE CADA DÍA
+   ========================================================== */
+const modal = $("modal");
+function mostrar(dia){
+  const oscuro = ["misterio","final","deseos"].includes(dia.tipo);
+  const card = $("card");
+  card.className = "card" + (oscuro ? " night" : "");
+  const cab = $("mCabecera"); cab.innerHTML = "";
+  const body = $("mBody"); body.innerHTML = "";
+  if (dia.tipo !== "tarjeta" && dia.tipo !== "final" && dia.tipo !== "deseos" && dia.tipo !== "sobre" && dia.tipo !== "misterio"){
+    cab.appendChild(el("div", "big", dia.e));
+    cab.appendChild(el("h2", "", dia.t));
+  }
+  const render = {
+    texto: () => body.appendChild(el("p", "", dia.m)),
+    foto: () => { body.appendChild(img(dia.img)); body.appendChild(el("p", "", dia.m)); },
+    audio: () => { body.appendChild(audioOEspacio(dia.src)); body.appendChild(el("p","",dia.m)); },
+    video: () => { const v = el("video"); v.controls = true; v.src = dia.src; v.playsInline = true; body.appendChild(v); body.appendChild(el("p","",dia.m)); },
+    galeria: () => renderGaleria(dia, body),
+    collage: () => {
+      const c = el("div", "collage");
+      dia.imgs.forEach(s => c.appendChild(img(s)));
+      body.appendChild(c); body.appendChild(el("p","",dia.m));
+    },
+    tarjeta: () => renderTarjeta(dia, body, cab),
+    memoria: () => renderMemoria(dia, body),
+    quiz: () => renderQuiz(dia, body),
+    deseos: () => renderDeseos(body),
+    sobre: () => renderSobre(body),
+    misterio: () => renderMisterio(body),
+    final: () => renderFinal(body)
+  };
+  (render[dia.tipo] || render.texto)();
+  modal.classList.add("show");
+}
+
+function renderTarjeta(dia, body, cab){
+  const t = el("div", "tarjeta " + (dia.estilo || "hielo"));
+  if (dia.titular) t.appendChild(el("h2", "", dia.titular));
+  const cuerpo = el("div", "cuerpo");
+  if (dia.m) cuerpo.appendChild(el("p", "", dia.m));
+  if (dia.lista){
+    const ul = el("ol", "lista");
+    dia.lista.forEach(item => ul.appendChild(el("li", "", item)));
+    cuerpo.appendChild(ul);
+  }
+  if (dia.pie) cuerpo.appendChild(el("p", "", dia.pie));
+  if (dia.firma) cuerpo.appendChild(el("p", "firma", dia.firma));
+  t.appendChild(cuerpo);
+  body.appendChild(t);
+}
+
+function renderGaleria(dia, body){
+  const s = el("div", "slider");
+  const imgs = dia.imgs.map(src => { const i = img(src); s.appendChild(i); return i; });
+  let k = 0;
+  const pos = el("div", "pos", "1 / " + imgs.length);
+  function ir(n){ imgs[k].classList.remove("act"); k = (n + imgs.length) % imgs.length; imgs[k].classList.add("act"); pos.textContent = (k+1) + " / " + imgs.length; }
+  imgs[0].classList.add("act");
+  body.appendChild(s); body.appendChild(pos);
+  const r = el("div", "row");
+  const prev = el("button", "btn light", "◀ Anterior"); prev.onclick = () => ir(k-1);
+  const next = el("button", "btn", "Siguiente ▶"); next.onclick = () => ir(k+1);
+  r.appendChild(prev); r.appendChild(next); body.appendChild(r);
+  body.appendChild(el("p", "", dia.m));
+}
+
+/* Memorama (día 5) */
+function renderMemoria(dia, body){
+  body.appendChild(el("p", "intro", dia.m));
+  const simbolos = ["🎄","⛄","🎁","🦌","🔔","⭐","🕯️","🧦","🍪","❄️","🌟","🎅"];
+  const cartas = [...simbolos, ...simbolos].sort(() => Math.random() - 0.5);
+  const g = el("div", "mem"); body.appendChild(g);
+  const marcador = el("div", "marcador", "Parejas: 0 / 12"); body.appendChild(marcador);
+  let primera = null, bloqueo = false, parejas = 0;
+  cartas.forEach(sim => {
+    const b = el("button", "", "•");
+    b.onclick = () => {
+      if (bloqueo || b.classList.contains("show") || b.classList.contains("ok")) return;
+      b.classList.add("show"); b.textContent = sim;
+      if (!primera){ primera = {b, sim}; return; }
+      if (primera.sim === sim){
+        primera.b.classList.add("ok"); b.classList.add("ok");
+        parejas++; marcador.textContent = "Parejas: " + parejas + " / 12";
+        primera = null;
+        if (parejas === 12){ marcador.textContent = "¡Lo lograste! 🎉"; toast("¡Juego terminado! 💖"); }
+      } else {
+        bloqueo = true;
+        const a = primera.b; primera = null;
+        setTimeout(() => { [a,b].forEach(x => { x.classList.remove("show"); x.textContent = "•"; }); bloqueo = false; }, 800);
+      }
+    };
+    g.appendChild(b);
+  });
+}
+
+/* Preguntas (día 15) */
+function renderQuiz(dia, body){
+  body.appendChild(el("p", "intro", dia.m));
+  const inputs = [];
+  const box = el("div");
+  let i = 0;
+  const pregunta = el("div");
+  function mostrarPregunta(){
+    pregunta.innerHTML = "";
+    pregunta.appendChild(el("div", "preg", "Pregunta " + (i+1) + " de " + dia.preguntas.length));
+    pregunta.appendChild(el("div", "preg", dia.preguntas[i]));
+    const inp = el("input"); inp.placeholder = "Tu respuesta...";
+    inp.value = inputs[i] || ""; inp.oninput = () => inputs[i] = inp.value;
+    pregunta.appendChild(inp);
+    const r = el("div", "row");
+    const sig = el("button", "btn", i === dia.preguntas.length-1 ? "Ver premio 🎁" : "Siguiente ▶");
+    sig.onclick = () => {
+      if (i === dia.preguntas.length-1){ premio(); return; }
+      i++; mostrarPregunta();
+    };
+    r.appendChild(sig); pregunta.appendChild(r);
+    inp.focus();
+  }
+  function premio(){
+    box.innerHTML = "";
+    box.appendChild(el("div", "big", "🎁"));
+    box.appendChild(el("p", "", dia.premio));
+    box.appendChild(el("p", "firma", "Erland ❤️"));
+  }
+  body.appendChild(pregunta); body.appendChild(box);
+  mostrarPregunta();
+}
+
+/* Cajita de deseos (día 21) */
+function renderDeseos(body){
+  const esc = el("div", "escena");
+  esc.appendChild(el("div", "tit", "21. TENGO TRES DESEOS PARA TI"));
+  const regalo = el("div", "regalo");
+  regalo.innerHTML = '<div class="caja"></div><div class="tapa"></div><div class="lazo"></div>';
+  esc.appendChild(regalo);
+  const btn = el("button", "btn night", "ABRIR MI REGALO 🎁");
+  esc.appendChild(btn);
+  const lista = el("div", "deseos"); esc.appendChild(lista);
+  const finalTxt = el("div", "final", "Quizás no pueda regalarte todo lo que deseas, pero siempre voy a desear cosas bonitas para ti. Espero que esta Navidad esté llena de felicidad para ti, Shani. ❤️\n\nCon cariño, Erland");
+  esc.appendChild(finalTxt);
+  const deseos = [
+    "Mi primer deseo es que nunca te falten motivos para sonreír y que cada día encuentres algo bonito que te haga feliz.",
+    "Mi segundo deseo es que puedas cumplir todas esas metas que tienes en mente y que nunca dejes de creer en ti.",
+    "Mi tercer deseo es que la vida te sorprenda con momentos increíbles, personas bonitas y muchas oportunidades."
+  ];
+  const tarjetas = deseos.map((txt, k) => {
+    const d = el("div", "deseo oculto", "Toca para descubrir el deseo " + (k+1));
+    d.onclick = () => {
+      if (d.classList.contains("revelado") || !regalo.classList.contains("abierto")) return;
+      d.className = "deseo d" + (k+1) + " revelado"; d.textContent = txt;
+      if (tarjetas.every(x => x.classList.contains("revelado"))) finalTxt.classList.add("on");
+    };
+    lista.appendChild(d); return d;
+  });
+  btn.onclick = () => {
+    if (regalo.classList.contains("abierto")) return;
+    regalo.classList.add("abierto");
+    btn.textContent = "Elige un deseo ✨";
+    btn.disabled = true;
+    setTimeout(() => btn.disabled = false, 400);
+    if (!regalo.dataset.m){ regalo.dataset.m = "1"; }
+  };
+  regalo.onclick = () => { if (!regalo.classList.contains("abierto")) btn.click(); };
+  body.appendChild(esc);
+}
+
+/* Carta en sobre (día 22) */
+function renderSobre(body){
+  const esc = el("div", "escena");
+  esc.style.minHeight = "auto";
+  esc.appendChild(el("div", "tit", "Una carta para ti, Shani"));
+  const sobre = el("div", "sobre");
+  sobre.innerHTML = '<div class="base"></div><div class="hoja"></div><div class="solapa"></div><div class="sello">❤️</div>';
+  const hoja = sobre.querySelector(".hoja");
+  hoja.innerHTML = "";
+  hoja.appendChild(el("div", "carta", "Para mi Shani ❤️\n\nQuería aprovechar este pequeño espacio para decirte algunas cosas que a veces no sé cómo expresar.\n\nMe gusta recordar todo lo que hemos vivido, nuestras risas, nuestras conversaciones, las bromas y hasta esos pequeños momentos que quizás parecen simples, pero que para mí tienen un significado especial.\n\nSé que no todos los días son perfectos y que a veces las cosas no salen como esperamos, pero quiero que sepas que valoro mucho haberte conocido y todo lo que hemos compartido.\n\nNo quiero prometerte una historia perfecta, solo deseo que podamos seguir creando recuerdos bonitos, aprendiendo el uno del otro y disfrutando cada momento sin presionarnos.\n\nEspero que nunca olvides lo especial que eres y lo mucho que deseo que te vaya bien en todo lo que te propongas.\n\nGracias por formar parte de mi historia, Shani.\n\nCon mucho cariño,\nErland ❤️"));
+  esc.appendChild(sobre);
+  esc.appendChild(el("div", "pluma", "🪶"));
+  const r = el("div", "row");
+  const abrir = el("button", "btn night", "Abrir mi carta");
+  const cerrar = el("button", "btn night", "Volver a cerrar");
+  abrir.onclick = () => sobre.classList.add("abierto");
+  cerrar.onclick = () => sobre.classList.remove("abierto");
+  r.appendChild(abrir); r.appendChild(cerrar);
+  esc.appendChild(r);
+  body.appendChild(esc);
+}
+
+/* Misterio (día 23) */
+function renderMisterio(body){
+  const esc = el("div", "escena");
+  esc.appendChild(el("div", "tit", "23. UNA SORPRESA TE ESTÁ ESPERANDO"));
+  const intro = el("p", "", "Shani, hoy tienes una pequeña misión. Hay un regalo escondido y solo podrás descubrirlo si resuelves este misterio. ¿Te atreves?");
+  intro.style.textAlign = "center"; intro.style.margin = "12px 0";
+  esc.appendChild(intro);
+  const comenzar = el("button", "btn night", "COMENZAR EL MISTERIO");
+  esc.appendChild(comenzar);
+  const zona = el("div"); esc.appendChild(zona);
+  const pistas = [
+    "Es algo que siempre llevo conmigo cuando pienso en los momentos que compartimos.",
+    "No se puede comprar, pero puede convertirse en uno de los regalos más bonitos.",
+    "Está relacionado con todas esas pequeñas cosas que hacen especial nuestra historia."
+  ];
+  let abiertas = 0;
+  function mostrarPistas(){
+    zona.innerHTML = "";
+    const fila = el("div", "sobres");
+    pistas.forEach((p, k) => {
+      const s = el("div", "pista", "✉️ " + (k+1));
+      s.onclick = () => {
+        if (s.classList.contains("abierta")) return;
+        s.classList.add("abierta"); s.textContent = "Pista " + (k+1) + ": " + p;
+        abiertas++;
+        if (abiertas === 3) mostrarBotonDescubrir();
+      };
+      fila.appendChild(s);
+    });
+    zona.appendChild(fila);
+  }
+  function mostrarBotonDescubrir(){
+    const b = el("button", "btn night", "DESCUBRIR MI SORPRESA");
+    b.onclick = () => revelar();
+    zona.appendChild(b);
+  }
+  function revelar(){
+    zona.innerHTML = "";
+    const regalo = el("div", "regalo"); regalo.innerHTML = '<div class="caja"></div><div class="tapa"></div><div class="lazo"></div>';
+    zona.appendChild(regalo);
+    const txt = el("div", "final", "¡Lo descubriste, Shani! ❤️\n\nMi sorpresa es recordarte que, entre tantas cosas que pueden pasar en la vida, conocer a alguien como tú ha sido uno de esos momentos que guardo con mucho cariño.\n\nY todavía nos quedan muchos recuerdos bonitos por crear.\n\nCon cariño, Erland");
+    zona.appendChild(txt);
+    regalo.onclick = () => { regalo.classList.add("abierto"); setTimeout(() => txt.classList.add("on"), 700); regalo.onclick = null; };
+  }
+  comenzar.onclick = () => { comenzar.disabled = true; mostrarPistas(); };
+  body.appendChild(esc);
+}
+
+/* Final (día 24) */
+function renderFinal(body){
+  const esc = el("div", "noche");
+  esc.appendChild(el("div", "hora", "5:00 DE LA TARDE"));
+  const reloj = el("div", "reloj");
+  for (let h = 1; h <= 12; h++){
+    const a = (h / 12) * 2 * Math.PI;
+    const n = el("span", "num", String(h));
+    n.style.left = (75 + 56 * Math.sin(a) - 8) + "px";
+    n.style.top  = (75 - 56 * Math.cos(a) - 11) + "px";
+    reloj.appendChild(n);
+  }
+  const hora = el("div", "mano"); hora.style.width = "5px"; hora.style.height = "38px"; hora.style.left = "72px"; hora.style.bottom = "50%";
+  hora.style.transform = "rotate(150deg)";
+  const min = el("div", "mano"); min.style.width = "3px"; min.style.height = "56px"; min.style.left = "73px"; min.style.bottom = "50%";
+  reloj.appendChild(hora); reloj.appendChild(min);
+  esc.appendChild(reloj);
+  for (let k = 0; k < 12; k++){
+    const s = el("span", "estrella", "✦");
+    s.style.left = (5 + Math.random() * 90) + "%"; s.style.top = (Math.random() * 50) + "%";
+    s.style.animationDelay = (Math.random() * 2) + "s"; esc.appendChild(s);
+  }
+  esc.appendChild(el("div", "tit", "24. EL ÚLTIMO REGALO"));
+  const bancos = el("div", "banco-wrap");
+  bancos.appendChild(el("div", "banco")); bancos.appendChild(el("div", "banco"));
+  const farola = el("div", "farola"); bancos.appendChild(farola);
+  esc.appendChild(bancos);
+  const regalo = el("div", "regalo"); regalo.innerHTML = '<div class="caja"></div><div class="tapa"></div><div class="lazo"></div>';
+  regalo.style.marginTop = "16px";
+  esc.appendChild(regalo);
+  const btn = el("button", "btn night", "DESCUBRIR MI ÚLTIMA SORPRESA ❤️");
+  esc.appendChild(btn);
+  const carta = el("div", "carta-final", "Shani, este es el último regalo de este calendario, pero no el último de mis ganas de estar contigo.\n\nHoy a las 5:00 de la tarde te espero donde todo comenzó. Gracias por cada día que llegaste a mi vida y por dejarme caminar contigo.\n\nTE ESPERARÉ DONDE TODO COMENZÓ ❤️\n\nErland");
+  carta.style.display = "none";
+  esc.appendChild(carta);
+  const terminar = el("button", "btn night", "TERMINAR MI CALENDARIO");
+  terminar.style.marginTop = "14px"; terminar.style.display = "none";
+  esc.appendChild(terminar);
+  function abrirRegalo(){
+    if (regalo.classList.contains("abierto")) return;
+    regalo.classList.add("abierto"); btn.disabled = true;
+    carta.style.display = "block";
+    setTimeout(() => carta.classList.add("on"), 800);
+    setTimeout(() => { terminar.style.display = "inline-block"; }, 2000);
+  }
+  regalo.onclick = abrirRegalo;
+  btn.onclick = abrirRegalo;
+  terminar.onclick = () => { cerrar(); toast("Gracias por abrir cada día ❤️"); };
+  body.appendChild(esc);
+}
+
+function cerrar(){ modal.classList.remove("show"); }
+$("close").onclick = cerrar;
+modal.onclick = e => { if (e.target.id === "modal") cerrar(); };
+addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+
+$("reset").onclick = () => {
+  opened.clear(); guardar();
+  document.querySelectorAll(".tile.opened").forEach(x => x.classList.remove("opened"));
+  toast("Casillas reiniciadas");
+};
+
+/* ==========================================================
+   LISTA DE DESEOS Y NOTAS
+   ========================================================== */
+[["wish","adviento-wish"],["notas","adviento-notas"]].forEach(([id, key]) => {
+  const t = $(id);
+  try { t.value = localStorage.getItem(key) || ""; } catch(e) {}
+  t.addEventListener("input", () => { try { localStorage.setItem(key, t.value); } catch(e) {} });
+});
+
+/* ==========================================================
+   MÚSICA DE FONDO (melodía original sintetizada)
+   ========================================================== */
+const musica = {playing:false, timer:null, ctx:null, audio:null};
+if (musica.audio) musica.audio.loop = true;
+const NOTAS = {C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const MELODIA = [["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",0.5],["E5",4],["F5",1],["F5",1],["F5",1.5],["F5",0.5],["E5",1],["E5",1],["E5",0.5],["E5",0.5],["D5",1],["D5",1],["E5",2],["D5",2],["G5",4]];
+const BEAT = 0.5;
+function tocarNota(ctx, freq, t, dur){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "triangle"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + dur);
+}
+function ciclo(){
+  if (!musica.playing) return;
+  const ctx = musica.ctx, t0 = ctx.currentTime + 0.05; let total = 0;
+  for (const [n, b] of MELODIA){ tocarNota(ctx, NOTAS[n], t0 + total * BEAT, b * BEAT); total += b; }
+  musica.timer = setTimeout(ciclo, total * BEAT * 1000 - 150);
+}
+function actualizarBotonMusica(on){ $("btnMusica").textContent = on ? "⏸ Pausar música" : "▶ Poner música"; }
+function alternarMusica(){
+  if (musica.audio){
+    if (musica.audio.paused) musica.audio.play().catch(() => toast("No se pudo reproducir este archivo"));
+    else musica.audio.pause();
+    actualizarBotonMusica(!musica.audio.paused);
+    return;
+  }
+  if (!musica.playing){
+    try {
+      musica.ctx = musica.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      musica.ctx.resume();
+    } catch(e) { toast("Tu navegador no permite reproducir sonido"); return; }
+    musica.playing = true; ciclo();
+  } else {
+    musica.playing = false; clearTimeout(musica.timer);
+  }
+  actualizarBotonMusica(musica.playing);
+}
+$("btnMusica").onclick = alternarMusica;
+$("file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (musica.playing){ musica.playing = false; clearTimeout(musica.timer); }
+  if (musica.audio) musica.audio.pause();
+  musica.audio = new Audio(URL.createObjectURL(f));
+  if (musica.audio) musica.audio.loop = true;
+  $("nombreCancion").textContent = f.name;
+  actualizarBotonMusica(false);
+  toast("Canción cargada. Pulsa ▶ para escucharla");
+};
+
+/* ==========================================================
+   NIEVE DE FONDO
+   ========================================================== */
+const cv = $("snow"), cx = cv.getContext("2d");
+let W, H; const flakes = [];
+function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+resize(); addEventListener("resize", resize);
+for (let i = 0; i < 60; i++) flakes.push({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*2+.5, v:Math.random()*.6+.2, d:Math.random()*6.28});
+function nieve(){
+  cx.clearRect(0,0,W,H); cx.fillStyle = "rgba(255,255,255,.8)";
+  for (const f of flakes){
+    cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+    f.y += f.v; f.d += .01; f.x += Math.sin(f.d)*.4;
+    if (f.y > H){ f.y = -5; f.x = Math.random()*W; }
+  }
+  requestAnimationFrame(nieve);
+}
+nieve();
+
+contar();
+</script>
+</body>
+</html>
